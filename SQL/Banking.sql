@@ -1356,4 +1356,109 @@ SELECT AccountID,AccountType,Balance,
 dense_rank() OVER(ORDER BY Balance DESC) RankS
 FROM Accounts; 
 
-SELECT abs(-450)
+SELECT abs(-450);
+
+-- Revision
+SELECT * FROM Accounts;
+
+SELECT AccountType,SUM(Balance) AS TotalBalance
+FROM Accounts
+GROUP BY AccountType;
+
+
+-- Display all accounts with a row number based on account balance in descending order.
+
+SELECT AccountID,CustomerID,Balance,AccountType,
+ROW_NUMBER() OVER(ORDER BY Balance DESC) AS Ranks
+FROM Accounts;
+
+SELECT AccountID,CustomerID,AccountType,SUM(Balance)
+OVER(PARTITION BY AccountType) AS TotalBalance
+FROM Accounts;
+
+-- AccountType ke basis pr ranking hai 
+SELECT AccountID,CustomerID,Balance,AccountType,
+ROW_NUMBER() OVER(PARTITION BY AccountType ORDER BY Balance DESC) AS Ranks
+FROM Accounts;
+
+-- Rank
+SELECT AccountID,CustomerID,Balance,AccountType,
+Rank() OVER(PARTITION BY AccountType ORDER BY Balance DESC) AS Ranks
+FROM Accounts;
+
+SELECT AccountID
+FROM Accounts
+ORDER BY AccountID DESC;
+
+SELECT * FROM Accounts;
+
+-- INSERT INTO Accounts(AccountID,AccountType,Balance,CustomerID,BranchID)
+-- VALUES(210,"Current",70000,);
+
+-- Q.1 Display all accounts along with average account balance.
+
+SELECT *,AVG(Balance) OVER(PARTITION BY AccountType) AS AvgBalance
+FROM Accounts; 
+
+-- Q.2 Display highest balance accounts in each branch.
+
+SELECT * FROM Branches;
+SELECT * FROM Accounts; 
+
+SELECT *,RANK() OVER(PARTITION BY BranchID ORDER BY Balance)
+FROM Accounts;
+
+
+SELECT AccountsData.MaxBal,AccountsData.BranchID,
+RANK() OVER(PARTITION BY BranchID ORDER BY MaxBal DESC) AS Ranking
+FROM (
+	SELECT MAX(Balance) AS MaxBal,BranchID
+    FROM Accounts
+    GROUP BY BranchID
+) AS AccountsData;
+
+SELECT * FROM
+(SELECT AccountID,Balance,BranchID,
+RANK() OVER(PARTITION BY BranchID ORDER BY Balance DESC) AS Ranking
+FROM Accounts) AS RankingTable
+WHERE Ranking = 1; -- thode modifications karne hai
+
+SELECT * FROM Employees;
+
+-- Q.3 Display each employee along with the average salary of their department. 
+
+SELECT EmployeeName,Department,Salary,AVG(Salary)
+OVER(PARTITION BY Department) AS DeptSalary
+FROM Employees;
+
+-- Display the employees whose salary is greater then their departments avg salary.alter
+
+SELECT * FROM Employees;
+
+SELECT EmployeeName,Department,Salary,AVG(Salary)
+OVER(PARTITION BY Department) AS DeptSalary
+FROM Employees
+WHERE (
+	SELECT Salary,AVG(Salary)
+    FROM Employees
+    WHERE Salary > AVG(Salary)
+);
+
+SELECT * FROM Employees;
+
+SELECT * FROM(
+SELECT EmployeeName,Department,Salary,AVG(Salary)
+OVER(PARTITION BY Department) AS DeptSalary
+FROM Employees) AS EmpTable
+WHERE Salary > DeptSalary;
+
+-- Divide all the employees into 4 salary-based groups
+
+ SELECT Salary 
+ FROM Employees
+ ORDER BY Salary DESC;
+ 
+
+SELECT EmployeeID,EmployeeName,Salary,
+NTILE(3) OVER(ORDER BY Salary DESC) AS DeptSalary
+FROM Employees;
