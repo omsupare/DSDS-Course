@@ -137,3 +137,27 @@ SELECT m.id,m.title,g.genre
 FROM movie AS m
 INNER JOIN genre AS g
 ON m.id = g.movie_id;
+
+-- 5. Retrieve the director names for each movie. 
+SELECT * FROM Director_mapping;
+SELECT * FROM movie;
+SELECT * FROM names;
+
+-- 6. Find actors who acted in movies with an average rating greater than 7.5.
+
+SELECT * FROM movie;
+SELECT * FROM ratings;
+SELECT * FROM names;
+SELECT * FROM role_mapping;
+
+SELECT m.title,r.avg_rating,n.name
+FROM movie m
+INNER JOIN ratings r
+ON m.id = r.movie_id
+INNER JOIN names n 
+ON rm.name_id = n.id
+WHERE avg_rating > 7.5;
+-- names wale table me actors ke naam hai
+
+SELECT * FROM genre;
+SELECT * FROM role_mapping;
